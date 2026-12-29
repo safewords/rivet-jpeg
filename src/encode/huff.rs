@@ -19,7 +19,7 @@ trait Sink {
         self.symbol(slot, ac, sym);
         self.bits(value, n);
     }
-    /// End a restart interval with RSTm.
+    /// End a restart interval with `RSTm`.
     fn restart(&mut self, m: u8);
     fn finish(&mut self);
 }
@@ -296,7 +296,7 @@ struct State {
 impl State {
     fn emit_eobrun<S: Sink>(&mut self, s: &mut S) {
         if self.eobrun > 0 {
-            let n = 31 - self.eobrun.leading_zeros();
+            let n = self.eobrun.ilog2();
             s.symbol(self.slot, true, (n << 4) as u8);
             s.bits(self.eobrun - (1 << n), n);
             self.eobrun = 0;

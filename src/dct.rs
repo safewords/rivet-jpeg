@@ -176,7 +176,7 @@ pub(crate) fn idct_to_samples(
                 *o = v as u16;
             }
         }
-    })
+    });
 }
 
 /// The forward transform eight lanes at a time: rows of the result.
@@ -314,12 +314,14 @@ fn fdct_reference(s: &[f32; 64]) -> [f32; 64] {
 /// For the accuracy tests: the inverse transform rounded to integers,
 /// before any level shift or clamping.
 #[doc(hidden)]
+#[must_use]
 pub fn idct_rounded(coef: &[i32; 64]) -> [i32; 64] {
     idct(coef).map(|v| v.round() as i32)
 }
 
 /// For the accuracy tests: the forward transform, unrounded.
 #[doc(hidden)]
+#[must_use]
 pub fn fdct_f32(samples: &[f32; 64]) -> [f32; 64] {
     fdct(samples)
 }
@@ -397,7 +399,7 @@ mod tests {
         let mut r = Rng(0xABCD_EF01_2345_6789);
         for trial in 0..5_000 {
             let mut c = [0i32; 64];
-            for v in c.iter_mut() {
+            for v in &mut c {
                 if r.next().is_multiple_of(3) {
                     *v = r.range(-1500, 1500);
                 }

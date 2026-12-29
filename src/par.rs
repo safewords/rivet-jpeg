@@ -67,6 +67,7 @@ pub(crate) fn bands<T: Send>(
     threads: usize,
     f: impl Fn(std::ops::Range<usize>, &mut [T]) + Sync,
 ) {
+    type Task<'a, T> = std::sync::Mutex<Option<(std::ops::Range<usize>, &'a mut [T])>>;
     /// Below this many elements a band is not worth a thread.
     const MIN_BAND: usize = 1 << 16;
     let rows = data.len().checked_div(row_len).unwrap_or(0);
@@ -77,7 +78,6 @@ pub(crate) fn bands<T: Send>(
     }
     // A few bands per thread, so that uneven bands even out.
     let per = rows.div_ceil(workers * 4);
-    type Task<'a, T> = std::sync::Mutex<Option<(std::ops::Range<usize>, &'a mut [T])>>;
     let tasks: Vec<Task<T>> = data
         .chunks_mut(per * row_len)
         .enumerate()

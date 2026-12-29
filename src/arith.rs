@@ -5,6 +5,8 @@
 //! at the start), C the 32-bit code register whose high half is Cx. The
 //! probability estimation state machine is Table D.3.
 
+use std::cmp::Ordering;
+
 use crate::tables::QE_TABLE;
 
 /// One statistics bin: an index into Table D.3 and the MPS sense.
@@ -55,7 +57,7 @@ impl<'a> ArithDecoder<'a> {
         self.ct = 0;
     }
 
-    /// Byte_in and Unstuff_0 (Figures D.20 and D.21).
+    /// `Byte_in` and `Unstuff_0` (Figures D.20 and D.21).
     fn byte_in(&mut self) {
         if self.marker.is_some() {
             return;
@@ -195,8 +197,8 @@ impl<'a> ArithDecoder<'a> {
     }
 }
 
-/// The arithmetic encoder of Annex D.1 (Initenc, Code_0/Code_1 with the
-/// conditional exchange, Renorm_e, Byte_out with carry and stuffing, Flush).
+/// The arithmetic encoder of Annex D.1 (Initenc, `Code_0`/`Code_1` with the
+/// conditional exchange, `Renorm_e`, `Byte_out` with carry and stuffing, Flush).
 pub(crate) struct ArithEncoder<'a> {
     out: &'a mut Vec<u8>,
     c: u32,
@@ -252,7 +254,14 @@ impl<'a> ArithEncoder<'a> {
 
     pub(crate) fn encode_fixed(&mut self, bit: bool) {
         let qe = FIXED_QE;
-        if !bit {
+        if bit {
+            self.a -= qe;
+            if self.a >= qe {
+                self.c += self.a;
+                self.a = qe;
+            }
+            self.renorm();
+        } else {
             self.a -= qe;
             if self.a < 0x8000 {
                 if self.a < qe {
@@ -261,17 +270,10 @@ impl<'a> ArithEncoder<'a> {
                 }
                 self.renorm();
             }
-        } else {
-            self.a -= qe;
-            if self.a >= qe {
-                self.c += self.a;
-                self.a = qe;
-            }
-            self.renorm();
         }
     }
 
-    /// Renorm_e (Figure D.8).
+    /// `Renorm_e` (Figure D.8).
     fn renorm(&mut self) {
         loop {
             self.a <<= 1;
@@ -287,31 +289,33 @@ impl<'a> ArithEncoder<'a> {
         }
     }
 
-    /// Byte_out (Figures D.9 to D.12): resolves carries into the stacked
+    /// `Byte_out` (Figures D.9 to D.12): resolves carries into the stacked
     /// 0xFF bytes and stuffs a zero after every 0xFF written.
     fn byte_out(&mut self) {
         let t = self.c >> 19;
-        if t > 0xFF {
-            // Carry: B+1, then the stacked 0xFFs become 0x00s.
-            if let Some(b) = self.b.as_mut() {
-                *b = b.wrapping_add(1);
+        match t.cmp(&0xFF) {
+            Ordering::Greater => {
+                // Carry: B+1, then the stacked 0xFFs become 0x00s.
+                if let Some(b) = self.b.as_mut() {
+                    *b = b.wrapping_add(1);
+                }
+                self.emit_b();
+                for _ in 0..self.st {
+                    self.out.push(0x00);
+                }
+                self.st = 0;
+                self.b = Some((t & 0xFF) as u8);
             }
-            self.emit_b();
-            for _ in 0..self.st {
-                self.out.push(0x00);
+            Ordering::Equal => self.st += 1,
+            Ordering::Less => {
+                self.emit_b();
+                for _ in 0..self.st {
+                    self.out.push(0xFF);
+                    self.out.push(0x00);
+                }
+                self.st = 0;
+                self.b = Some(t as u8);
             }
-            self.st = 0;
-            self.b = Some((t & 0xFF) as u8);
-        } else if t == 0xFF {
-            self.st += 1;
-        } else {
-            self.emit_b();
-            for _ in 0..self.st {
-                self.out.push(0xFF);
-                self.out.push(0x00);
-            }
-            self.st = 0;
-            self.b = Some(t as u8);
         }
         self.c &= 0x7FFFF;
     }
@@ -325,7 +329,7 @@ impl<'a> ArithEncoder<'a> {
         }
     }
 
-    /// Flush (Figure D.14 with Clear_final_bits, D.15): final bytes, with
+    /// Flush (Figure D.14 with `Clear_final_bits`, D.15): final bytes, with
     /// the trailing zero bytes discarded.
     pub(crate) fn finish(mut self) {
         let start = self.out.len();

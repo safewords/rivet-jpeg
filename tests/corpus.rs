@@ -132,7 +132,7 @@ fn generated_corpus_matches_its_references() {
     let mut names: Vec<String> = std::fs::read_dir(&dir)
         .unwrap()
         .filter_map(|e| e.ok()?.file_name().into_string().ok())
-        .filter(|n| n.ends_with(".jpg"))
+        .filter(|n| Path::new(n).extension().is_some_and(|e| e == "jpg"))
         .collect();
     names.sort();
     assert!(names.len() >= 30, "{} files", names.len());

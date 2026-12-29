@@ -234,6 +234,7 @@ impl Image {
     /// Component `index` upsampled to the frame's full resolution, `width x
     /// height` samples at the frame's precision. For a 4:4:4 picture this
     /// is the plane itself, without its padding.
+    #[must_use]
     pub fn upsampled(&self, index: usize) -> Option<Vec<u16>> {
         if index >= self.planes.len() {
             return None;
@@ -315,6 +316,7 @@ impl Image {
     /// 8-bit RGB, `width * height * 3` bytes, converted from whatever the
     /// components are (grey is replicated; CMYK and YCCK are converted
     /// naively). 12- and 16-bit samples are scaled to 8 bits.
+    #[must_use]
     pub fn to_rgb8(&self) -> Vec<u8> {
         self.to_8bit::<3>(0)
     }
@@ -322,6 +324,7 @@ impl Image {
     /// [`Self::to_rgb8`] on at most `threads` threads, the calling thread
     /// among them (0: the machine's available parallelism). The same bytes
     /// whatever the count.
+    #[must_use]
     pub fn to_rgb8_with_threads(&self, threads: usize) -> Vec<u8> {
         self.to_8bit::<3>(threads)
     }
@@ -358,17 +361,20 @@ impl Image {
     }
 
     /// 8-bit RGBA with opaque alpha, `width * height * 4` bytes.
+    #[must_use]
     pub fn to_rgba8(&self) -> Vec<u8> {
         self.to_8bit::<4>(0)
     }
 
     /// [`Self::to_rgba8`] on at most `threads` threads (0: the machine's).
+    #[must_use]
     pub fn to_rgba8_with_threads(&self, threads: usize) -> Vec<u8> {
         self.to_8bit::<4>(threads)
     }
 
     /// 16-bit RGB, `width * height * 3` values scaled to the full 0–65535
     /// range, for 12- and 16-bit pictures.
+    #[must_use]
     pub fn to_rgb16(&self) -> Vec<u16> {
         let (w, h) = (self.info.width as usize, self.info.height as usize);
         let mut out = Vec::with_capacity(w * h * 3);
@@ -384,6 +390,7 @@ impl Image {
     /// 8-bit grey, `width * height` bytes: the luma component of a YCbCr
     /// picture, the only component of a grey one, and BT.601 luma of RGB
     /// otherwise.
+    #[must_use]
     pub fn to_luma8(&self) -> Vec<u8> {
         let (w, h) = (self.info.width as usize, self.info.height as usize);
         let scale = Scale::new(self.info.precision, 8);
@@ -416,6 +423,7 @@ impl Image {
     /// 8-bit CMYK ink amounts (0 = no ink), `width * height * 4` bytes, for
     /// a CMYK or YCCK picture: YCCK is transformed back and Adobe's
     /// inverted storage is undone. `None` for other colour spaces.
+    #[must_use]
     pub fn to_cmyk8(&self) -> Option<Vec<u8>> {
         let (w, h) = (self.info.width as usize, self.info.height as usize);
         let (ycck, inverted) = match transform(self) {

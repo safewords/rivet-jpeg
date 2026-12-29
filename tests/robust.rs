@@ -89,7 +89,7 @@ fn truncated_at_every_length() {
             }
         }
         // Most of the file gives most of the picture.
-        let best = partial_psnr.iter().cloned().fold(0.0, f64::max);
+        let best = partial_psnr.iter().copied().fold(0.0, f64::max);
         println!(
             "{name}: {} bytes, best PSNR of the last tenth against the whole: {best:.1} dB",
             f.len()
@@ -124,7 +124,7 @@ fn corrupted_bytes_never_panic() {
             .unwrap_or(400);
         for _ in 0..iters {
             let mut g = f.clone();
-            for _ in 0..(1 + rand() % 4) {
+            for _ in 0..=(rand() % 4) {
                 let at = rand() as usize % g.len();
                 match rand() % 3 {
                     0 => g[at] = rand() as u8,

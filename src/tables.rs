@@ -80,7 +80,7 @@ pub(crate) const CHROMA_AC_VALUES: [u8; 162] = [
     0xea, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8, 0xf9, 0xfa,
 ];
 
-/// Table D.3: (Qe_Value, Next_Index_LPS, Next_Index_MPS, Switch_MPS), by index.
+/// Table D.3: (`Qe_Value`, `Next_Index_LPS`, `Next_Index_MPS`, `Switch_MPS`), by index.
 #[rustfmt::skip]
 pub(crate) const QE_TABLE: [(u16, u8, u8, bool); 113] = [
     (0x5A1D, 1, 1, true), // 0

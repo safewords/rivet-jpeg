@@ -34,7 +34,7 @@ impl Jfif {
 /// (Technical Note 5116): the colour transform flag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Adobe {
-    /// The DCTEncode version (100 or 101).
+    /// The `DCTEncode` version (100 or 101).
     pub version: u16,
     /// flags0.
     pub flags0: u16,
@@ -83,6 +83,7 @@ pub enum Orientation {
 
 impl Orientation {
     /// From the tag value; `None` outside 1–8.
+    #[must_use]
     pub fn from_exif(v: u16) -> Option<Self> {
         Some(match v {
             1 => Self::Normal,
@@ -98,11 +99,13 @@ impl Orientation {
     }
 
     /// The tag value, 1–8.
+    #[must_use]
     pub fn to_exif(self) -> u16 {
         self as u16 + 1
     }
 
     /// Whether making the picture upright swaps its width and height.
+    #[must_use]
     pub fn swaps_dimensions(self) -> bool {
         matches!(
             self,
