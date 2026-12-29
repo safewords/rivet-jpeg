@@ -61,6 +61,10 @@ impl Subsampling {
 
 /// How to encode.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a choice of its own, not a state"
+)]
 pub struct EncodeSettings {
     /// 1–100. Scales the Annex K example tables: below 50 by 50/quality,
     /// above by (100 - quality)/50, so 50 is Annex K itself, 100 is all 1s.
@@ -161,6 +165,10 @@ pub(crate) struct Layout {
 
 /// Encode `pixels` (`width * height` of `format`, row by row) as a JPEG
 /// file.
+///
+/// # Errors
+/// When a side is not 1 to 65535 pixels, `pixels` is not the size that the
+/// picture and `format` make, or `settings` ask for what JPEG does not have.
 pub fn encode(
     pixels: &[u8],
     width: u32,

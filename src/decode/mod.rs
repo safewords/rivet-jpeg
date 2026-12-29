@@ -86,7 +86,7 @@ pub struct Info {
     pub process: Process,
     /// The entropy coding.
     pub coding: Coding,
-    /// The SOFn marker's code (0xC0–0xCF).
+    /// The `SOFn` marker's code (0xC0–0xCF).
     pub sof_marker: u8,
     /// The components, in frame order.
     pub components: Vec<Component>,
@@ -159,6 +159,7 @@ pub struct Plane {
 
 impl Plane {
     /// One line, `width` samples.
+    #[must_use]
     pub fn row(&self, y: usize) -> &[u16] {
         &self.data[y * self.stride..y * self.stride + self.width]
     }
@@ -183,6 +184,10 @@ pub struct Image {
 }
 
 /// The headers only: everything up to the first scan, without decoding.
+///
+/// # Errors
+/// When `data` is not a JPEG file, is damaged where the decoder cannot step
+/// past it, or uses what the decoder does not support.
 pub fn read_info(data: &[u8]) -> Result<Info> {
     let mut d = Decoder::new(
         data,
@@ -197,11 +202,22 @@ pub fn read_info(data: &[u8]) -> Result<Info> {
 }
 
 /// Decode with the default options: lenient, at most 2^28 pixels.
+///
+/// # Errors
+/// When `data` is not a JPEG file, is damaged where the decoder cannot step
+/// past it, or uses what the decoder does not support; or has
+/// more pixels than that.
 pub fn decode(data: &[u8]) -> Result<Image> {
     decode_with(data, &DecodeOptions::default())
 }
 
 /// Decode with `options`.
+///
+/// # Errors
+/// When `data` is not a JPEG file, is damaged where the decoder cannot step
+/// past it, or uses what the decoder does not support; or has
+/// more pixels than [`DecodeOptions::max_pixels`]. With
+/// [`DecodeOptions::strict`], also for what would be a warning.
 pub fn decode_with(data: &[u8], options: &DecodeOptions) -> Result<Image> {
     let mut d = Decoder::new(data, *options);
     d.run(false)?;

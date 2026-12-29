@@ -219,7 +219,7 @@ pub(super) fn decode(dec: &mut Decoder<'_>, frame: &Frame, scan: &Scan) -> Resul
                 }
             };
             next_rst = (next_rst + 1) % 8;
-            pred.iter_mut().for_each(|p| *p = 0);
+            pred.fill(0);
             match &mut ent {
                 Entropy::Huff(h) => {
                     h.r.reset_at(pos);

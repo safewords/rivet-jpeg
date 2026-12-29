@@ -47,10 +47,7 @@ impl<'a> BitReader<'a> {
             0
         } else {
             let b = self.data[self.pos];
-            if b != 0xFF {
-                self.pos += 1;
-                b
-            } else {
+            if b == 0xFF {
                 // 0xFF: a stuffed data byte, fill bytes before a marker, or a
                 // marker.
                 let mut p = self.pos + 1;
@@ -76,6 +73,9 @@ impl<'a> BitReader<'a> {
                     self.pad += 8;
                     0
                 }
+            } else {
+                self.pos += 1;
+                b
             }
         };
         self.buf |= u64::from(byte) << (56 - self.nbits);
@@ -212,7 +212,7 @@ impl<'a> BitWriter<'a> {
         }
     }
 
-    /// Flush, then append a marker (for RSTm).
+    /// Flush, then append a marker (for `RSTm`).
     pub(crate) fn marker(&mut self, m: u8) {
         self.flush();
         self.out.push(0xFF);

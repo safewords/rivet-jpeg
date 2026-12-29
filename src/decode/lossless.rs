@@ -110,12 +110,10 @@ pub(super) fn decode(dec: &mut Decoder<'_>, frame: &Frame, scan: &Scan) -> Resul
             }
             if let Some(a) = ari.as_mut() {
                 a.reset_at(pos);
-                stats
-                    .iter_mut()
-                    .for_each(|s| *s = [Context::default(); 158]);
+                stats.fill([Context::default(); 158]);
             }
             for a in &mut above {
-                a.iter_mut().for_each(|d| *d = 0);
+                a.fill(0);
             }
             let my = m / mcus_x;
             for (si, sc) in scan.comps.iter().enumerate() {
@@ -220,7 +218,7 @@ pub(super) fn decode(dec: &mut Decoder<'_>, frame: &Frame, scan: &Scan) -> Resul
     // Undo the point transform (H.2.2).
     if pt > 0 {
         for sc in &scan.comps {
-            for s in planes[sc.ci].iter_mut() {
+            for s in &mut planes[sc.ci] {
                 *s = ((u32::from(*s) << pt) & 0xFFFF) as u16;
             }
         }
