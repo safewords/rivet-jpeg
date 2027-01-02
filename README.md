@@ -215,6 +215,20 @@ RGB 74 ms, 35 ms. The encoder codes such a scan in pieces of whole
 intervals the same way (each piece's markers kept in place when they are
 joined): 118 ms to encode it before, 36 ms after, the same bytes.
 
+## Committing
+
+Formatting, clippy (with its pedantic lints) and the tests are checked before
+a commit, so that what is pushed has passed them. Turn the hook on once in
+each clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+It runs the commands in [`.githooks/checks`](.githooks/checks) when a commit
+stages something they could judge, and refuses the commit at the first that
+fails.
+
 ## Provenance and licensing
 
 Written from the Recommendations' text; **no JPEG implementation's source
